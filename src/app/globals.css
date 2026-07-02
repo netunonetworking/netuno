@@ -2,25 +2,84 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #000000;
+  --primary: #1d1df4;
+  --secondary: #080833;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5dc;
+  --gray-500: #6a7282;
+  --gray-700: #364153;
+  --gray-900: #101828;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-500: var(--gray-500);
+  --color-gray-700: var(--gray-700);
+  --color-gray-900: var(--gray-900);
+  --font-sans: var(--font-figtree);
+  --font-body: var(--font-poppins);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-figtree), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.bg-footer {
+  background:
+    radial-gradient(
+      60% 65% at 50% 100%,
+      rgba(8, 8, 51, 1) 0%,
+      rgba(4, 4, 26, 1) 50%,
+      rgba(2, 2, 13, 1) 75%,
+      rgba(0, 0, 0, 1) 100%
+    ),
+    #000000;
+}
+
+.mobile-safe-wide {
+  max-width: min(300px, calc(100vw - 48px));
+}
+
+.portfolio-card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .mobile-safe-wide {
+    max-width: 1280px;
+  }
+
+  .portfolio-card-description {
+    -webkit-line-clamp: 2;
+  }
 }
