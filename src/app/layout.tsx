@@ -1,91 +1,54 @@
-import type { Metadata } from "next";
-import { Figtree, Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { AppShell } from "@/components/layout/app-shell";
+import { siteUrl } from "@/lib/metadata";
+import { defaultSeo } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const figtree = Figtree({
-  variable: "--font-figtree",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(siteUrl),
   applicationName: siteConfig.name,
-  title: {
-    default: siteConfig.title,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  keywords: [
-    "criação de sites",
-    "desenvolvimento de sites",
-    "sistemas web",
-    "site sob medida",
-    "desenvolvimento web",
-    "landing page",
-    "SEO técnico",
-    "Netuno",
-  ],
-  authors: [{ name: "Netuno" }],
-  creator: "Netuno",
-  publisher: "Netuno",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: siteConfig.locale,
-    url: "/",
-    title: siteConfig.title,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Netuno - sites e sistemas web sob medida",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: ["/opengraph-image"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
+  title: defaultSeo.title,
+  description:
+    "Netuno: sites, landing pages, e-commerce, sistemas sob medida e IA para negócios que querem crescer. Curitiba, PR.",
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#F3F2EF",
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: siteConfig.company.tradeName,
+  taxID: siteConfig.company.cnpj,
+  url: siteConfig.url,
+  description: "Sites, landing pages, e-commerce, sistemas sob medida e IA para negócios que querem crescer.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${siteConfig.company.street}, ${siteConfig.company.complement}`,
+    addressLocality: "Curitiba",
+    addressRegion: "PR",
+    postalCode: siteConfig.company.cep,
+    addressCountry: "BR",
+  },
+  areaServed: "BR",
+  sameAs: [siteConfig.socials.instagram, siteConfig.socials.youtube],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${figtree.variable} ${poppins.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR">
+      <body>
+        <AppShell>{children}</AppShell>
+        <script
+          type="application/ld+json"
+          // JSON-LD da empresa, igual ao do design
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
+        />
+      </body>
     </html>
   );
 }
+

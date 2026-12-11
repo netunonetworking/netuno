@@ -1,59 +1,34 @@
 import type { MetadataRoute } from "next";
-import { portfolioGallery } from "@/data/portfolio";
-import { siteConfig } from "@/lib/site";
+import { projects } from "@/data/projects";
+import { solutions } from "@/data/solutions";
+import { siteUrl } from "@/lib/metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
+  const page = (
+    path: string,
+    priority: number,
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
+    images?: string[],
+  ): MetadataRoute.Sitemap[number] => ({
+    url: `${siteUrl}${path === "/" ? "" : path}`,
+    lastModified,
+    changeFrequency,
+    priority,
+    ...(images?.length ? { images: images.map((image) => `${siteUrl}${image}`) } : {}),
+  });
 
   return [
-    {
-      url: siteConfig.url,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-      images: [
-        `${siteConfig.url}/assets/figma/process-image.png`,
-        `${siteConfig.url}/assets/figma/cta-background.png`,
-      ],
-    },
-    {
-      url: `${siteConfig.url}/quem-somos`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-      images: [
-        `${siteConfig.url}/assets/figma/about-hero-left.png`,
-        `${siteConfig.url}/assets/figma/about-hero-panel-desktop.png`,
-        `${siteConfig.url}/assets/figma/about-technology.png`,
-        `${siteConfig.url}/assets/figma/about-process.png`,
-      ],
-    },
-    {
-      url: `${siteConfig.url}/servicos`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.85,
-      images: [
-        `${siteConfig.url}/assets/figma/services-institucional-desktop.png`,
-        `${siteConfig.url}/assets/figma/services-loja-virtual-desktop.png`,
-        `${siteConfig.url}/assets/figma/services-sistemas-web-desktop.png`,
-        `${siteConfig.url}/assets/figma/services-automacoes-desktop.png`,
-      ],
-    },
-    {
-      url: `${siteConfig.url}/portfolio`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-      images: portfolioGallery.map(
-        (project) => `${siteConfig.url}${project.image}`,
-      ),
-    },
-    {
-      url: `${siteConfig.url}/termos-de-uso`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
+    page("/", 1, "weekly"),
+    page("/solucoes", 0.9, "monthly"),
+    ...solutions.map((solution) => page(`/solucoes/${solution.slug}`, 0.85, "monthly")),
+    page("/projetos", 0.85, "monthly"),
+    ...projects.map((project) =>
+      page(`/projetos/${project.slug}`, 0.7, "monthly", [`/assets/projetos/${project.slug}/capa.jpg`]),
+    ),
+    page("/sobre", 0.8, "monthly"),
+    page("/contato", 0.8, "yearly"),
+    page("/privacidade", 0.3, "yearly"),
+    page("/cookies", 0.3, "yearly"),
   ];
 }
