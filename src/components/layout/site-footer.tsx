@@ -58,6 +58,26 @@ export const footerAiBrandIcons: Record<string, IconType> = {
   Grok: GrokLogo,
 };
 
+/** Atalhos que abrem cada IA com uma pergunta pronta sobre a Netuno. */
+function FooterAskAiLinks() {
+  return askAiLinks.map((link) => {
+    const AiLogo = footerAiBrandIcons[link.name];
+    return (
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Perguntar ao ${link.name}`}
+        title={link.name}
+        className="grid h-10 w-10 place-items-center rounded-full text-ink-muted transition-all duration-500 hover:-translate-y-0.5 hover:bg-white hover:text-ink"
+        key={link.name}
+      >
+        <AiLogo className="h-[21px] w-[21px]" />
+      </a>
+    );
+  });
+}
+
 export function SiteFooter() {
   return (
     <footer className="relative isolate overflow-hidden pb-[96px] md:pb-0">
@@ -171,27 +191,21 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <RevealDivider className="mt-16">
-          <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 rounded-full border border-ink/8 bg-white/50 px-5 py-2.5 backdrop-blur md:px-8 md:py-3">
-            <span className="mr-3 text-[14px] text-ink-soft md:text-[15px]">Pergunte sobre a Netuno:</span>
-            {askAiLinks.map((link) => {
-              const AiLogo = footerAiBrandIcons[link.name];
-              return (
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Perguntar ao ${link.name}`}
-                  title={link.name}
-                  className="grid h-10 w-10 place-items-center rounded-full text-ink-muted transition-all duration-500 hover:-translate-y-0.5 hover:bg-white hover:text-ink"
-                  key={link.name}
-                >
-                  <AiLogo className="h-[21px] w-[21px]" />
-                </a>
-              );
-            })}
+        <div className="hidden md:block">
+          <RevealDivider className="mt-16">
+            <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 rounded-full border border-ink/8 bg-white/50 px-5 py-2.5 backdrop-blur md:px-8 md:py-3">
+              <span className="mr-3 text-[14px] text-ink-soft md:text-[15px]">Pergunte sobre a Netuno:</span>
+              <FooterAskAiLinks />
+            </div>
+          </RevealDivider>
+        </div>
+        {/* No celular, a pílula entre as linhas ficava espremida e centralizada; aqui ela segue o alinhamento das colunas. */}
+        <div className="mt-12 rounded-[20px] border border-ink/8 bg-white/50 p-4 backdrop-blur md:hidden">
+          <span className="block text-[14px] text-ink-soft">Pergunte sobre a Netuno:</span>
+          <div className="-ml-2.5 mt-1 flex items-center gap-1">
+            <FooterAskAiLinks />
           </div>
-        </RevealDivider>
+        </div>
         <div className="mt-8 flex flex-col gap-3 text-[13px] text-ink-muted md:flex-row md:items-center md:justify-between">
           <span className="leading-relaxed">
             {"© "}

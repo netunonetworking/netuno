@@ -35,10 +35,10 @@ export const industrySectors: IndustrySector[] = [
     icon: "store",
   },
   {
-    id: "automotivo",
-    name: "Automotivo",
-    desc: "Oficinas e estéticas automotivas que querem organizar ordens de serviço e avisar o cliente.",
-    icon: "car",
+    id: "pagamentos",
+    name: "Pagamentos",
+    desc: "Negócios que querem receber por Pix, cartão e boleto, com cobrança recorrente e conciliação automática.",
+    icon: "wallet",
   },
   {
     id: "empresas",
