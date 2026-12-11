@@ -20,7 +20,7 @@ export const teamMembers: TeamMember[] = [
     name: "Othavio Nogueira",
     initials: "ON",
     role: "Sócio · Engenheiro Backend",
-    bio: "Engenheiro backend. Cuida de sistemas, integrações, bancos de dados e de tudo que precisa funcionar sem falhar.",
+    bio: "Engenheiro backend. Cuida das regras de negócio dos sistemas e modela como os pagamentos e as integrações vão funcionar.",
     linkedin: "https://linkedin.com/in/othaviolr",
     photo: othavioPhotoUrl,
   },

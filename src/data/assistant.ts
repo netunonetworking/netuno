@@ -239,6 +239,31 @@ export const assistantAnswers: AssistantAnswerEntry[] = [
     },
   },
   {
+    keys: [
+      "pagamentos",
+      "meio de pagamento",
+      "integrar pagamento",
+      "gateway",
+      "cobranca",
+      "recorrencia",
+      "assinatura",
+      "boleto",
+      "split",
+      "conciliacao",
+      "fintech",
+    ],
+    answer: {
+      text: "Fazemos, sim. Integramos Pix, cartão e boleto ao seu site ou sistema, com cobrança recorrente, divisão de valores entre parceiros e conciliação automática, usando o gateway que fizer mais sentido para o seu negócio.",
+      links: [
+        {
+          label: "Sistemas sob medida",
+          to: "/solucoes/sistemas",
+        },
+        talkToSpecialistLink,
+      ],
+    },
+  },
+  {
     keys: ["contato", "falar", "telefone", "email", "e-mail", "reuniao", "conversar", "humano"],
     answer: {
       text: "É só preencher o formulário de contato que um especialista da Netuno fala com você, sem compromisso. Se preferir, chame a gente no WhatsApp.",
