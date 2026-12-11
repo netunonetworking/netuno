@@ -3,15 +3,15 @@
 import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { ContactSelect } from "@/components/contact/contact-select";
 import { ShaderBackground } from "@/components/fx/shader-background";
-import { Check, LoaderCircle, Mail, MapPin, MessageCircle } from "@/components/icons";
+import { Check, Mail, MapPin, MessageCircle } from "@/components/icons";
 import { PrimaryButton } from "@/components/ui/buttons";
 import { NamedIcon } from "@/components/ui/named-icon";
 import { Reveal } from "@/components/ui/reveal";
 import { RevealLines } from "@/components/ui/text-reveal";
 import { industrySectors } from "@/data/sectors";
 import { solutionSummaries } from "@/data/solutions";
-import { submitLead, type LeadSubmissionResult } from "@/lib/leads";
-import { useRouter } from "@/lib/router";
+import { getLeadWhatsAppUrl } from "@/lib/leads";
+import { Link, useRouter } from "@/lib/router";
 import { companyAddress, siteConfig } from "@/lib/site";
 
 export const contactCompanySizeOptions: string[] = ["Só eu", "2 a 10 pessoas", "11 a 50 pessoas", "Mais de 50 pessoas"];
@@ -91,14 +91,14 @@ export function ContactPage() {
   const [sector, setSector] = useState(() => state.setor ?? "");
   const [companySize, setCompanySize] = useState("");
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submission, setSubmission] = useState<Pick<LeadSubmissionResult, "demo"> | null>(null);
+  /** Link da conversa no WhatsApp, guardado depois de um envio válido. */
+  const [whatsAppUrl, setWhatsAppUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const interestOptions = [...solutionSummaries.map((solution) => solution.name), "Ainda não sei"];
   const sectorOptions = [...industrySectors.map((industrySector) => industrySector.name), "Outro"];
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage("");
     const formData = new FormData(event.currentTarget);
@@ -114,35 +114,26 @@ export function ContactPage() {
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const result = await submitLead({
-        nome: name,
-        email,
-        empresa: company,
-        cargo: role,
-        setor: sector,
-        tamanho: companySize,
-        interesses: interests,
-        telefone: getField("telefone"),
-        desafio: getField("desafio"),
-        origem: "site",
-      });
-      if (!result.ok) throw new Error();
-      setSubmission({
-        demo: result.demo,
-      });
-      requestAnimationFrame(() =>
-        cardRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        }),
-      );
-    } catch {
-      setErrorMessage("Não conseguimos enviar agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const url = getLeadWhatsAppUrl({
+      nome: name,
+      email,
+      empresa: company,
+      cargo: role,
+      setor: sector,
+      tamanho: companySize,
+      interesses: interests,
+      telefone: getField("telefone"),
+      desafio: getField("desafio"),
+    });
+    // Abre ainda dentro do clique, para o navegador não bloquear a nova aba.
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWhatsAppUrl(url);
+    requestAnimationFrame(() =>
+      cardRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      }),
+    );
   };
 
   return (
@@ -246,23 +237,24 @@ export function ContactPage() {
         </div>
         <Reveal variant="scale" delay={300}>
           <div ref={cardRef} className="rounded-[28px] bg-white p-6 shadow-[0_40px_80px_-50px_rgba(7,7,48,.45)] md:p-10">
-            {submission ? (
+            {whatsAppUrl ? (
               <div className="fade-swap py-10 text-center">
                 <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white">
                   <Check className="h-8 w-8" strokeWidth={2.5} />
                 </span>
-                <h2 className="mt-6 text-[30px] font-semibold tracking-[-0.03em]">Recebemos o seu contato!</h2>
+                <h2 className="mt-6 text-[30px] font-semibold tracking-[-0.03em]">Sua mensagem está pronta!</h2>
                 <p className="mx-auto mt-3 max-w-[400px] text-[16px] leading-relaxed text-ink-muted">
-                  Um especialista da Netuno vai entrar em contato com você em breve.
+                  Abrimos o WhatsApp da Netuno com os seus dados. É só enviar a mensagem por lá para falar com um
+                  especialista.
                 </p>
-                {submission.demo && (
-                  <p className="mx-auto mt-4 max-w-[420px] rounded-[10px] bg-sand px-3 py-2 text-[13px] text-ink-muted">
-                    Modo demonstração: configure VITE_LEADS_ENDPOINT para receber os contatos de verdade.
-                  </p>
-                )}
-                <PrimaryButton to="/" className="mt-8">
-                  Voltar para o início
+                <PrimaryButton to={whatsAppUrl} target="_blank" rel="noreferrer" className="mt-8">
+                  Abrir o WhatsApp
                 </PrimaryButton>
+                <div className="mt-5">
+                  <Link to="/" className="text-[14px] font-semibold text-ink-muted transition-colors hover:text-brand">
+                    Voltar para o início
+                  </Link>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className={`grid gap-5${hasTriedSubmit ? " nt-tried" : ""}`}>
@@ -363,14 +355,13 @@ export function ContactPage() {
                 )}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
                   className="btn-grad mt-1 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[14px] text-[16px] font-semibold disabled:opacity-70"
                 >
-                  {isSubmitting ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}
-                  {isSubmitting ? "Enviando…" : "Quero falar com um especialista"}
+                  Quero falar com um especialista
                 </button>
                 <p className="text-center text-[13px] text-ink-muted">
-                  Sem compromisso. Seus dados ficam só com a Netuno, conforme a LGPD.
+                  O WhatsApp abre com a sua mensagem pronta. Sem compromisso, e seus dados ficam só com a Netuno,
+                  conforme a LGPD.
                 </p>
               </form>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEventHandler, ReactNode } from "react";
+import type { HTMLAttributeAnchorTarget, MouseEventHandler, ReactNode } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import { Link, type NavigationState } from "@/lib/router";
 
@@ -20,6 +20,9 @@ export type ButtonProps = {
   arrow?: boolean;
   state?: NavigationState;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** Para links externos, por exemplo `"_blank"` com `rel="noreferrer"`. */
+  target?: HTMLAttributeAnchorTarget;
+  rel?: string;
 };
 
 export function PrimaryButton({
@@ -30,12 +33,16 @@ export function PrimaryButton({
   arrow = true,
   state,
   onClick,
+  target,
+  rel,
 }: ButtonProps) {
   return (
     <Link
       to={to}
       state={state}
       onClick={onClick}
+      target={target}
+      rel={rel}
       className={`btn-grad inline-flex items-center justify-center font-semibold whitespace-nowrap ${buttonSizeClasses[size]} ${className}`}
     >
       <span>{children}</span>
@@ -52,12 +59,16 @@ export function OutlineButton({
   arrow = false,
   state,
   onClick,
+  target,
+  rel,
 }: ButtonProps) {
   return (
     <Link
       to={to}
       state={state}
       onClick={onClick}
+      target={target}
+      rel={rel}
       className={`btn-line inline-flex items-center justify-center font-semibold whitespace-nowrap ${buttonSizeClasses[size]} ${className}`}
     >
       <span className="text-gradient">{children}</span>
@@ -74,12 +85,16 @@ export function WhiteButton({
   arrow = true,
   state,
   onClick,
+  target,
+  rel,
 }: ButtonProps) {
   return (
     <Link
       to={to}
       state={state}
       onClick={onClick}
+      target={target}
+      rel={rel}
       className={`group inline-flex items-center justify-center bg-white font-semibold whitespace-nowrap text-ink shadow-[0_12px_30px_-14px_rgba(0,0,0,.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 ${buttonSizeClasses[size]} ${className}`}
     >
       <span>{children}</span>

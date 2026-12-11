@@ -1,4 +1,6 @@
-/** Dados enviados pelo formulário de contato. */
+import { WHATSAPP_NUMBER } from "@/lib/site";
+
+/** Dados preenchidos no formulário de contato. */
 export type LeadPayload = {
   nome: string;
   email: string;
@@ -9,21 +11,29 @@ export type LeadPayload = {
   interesses: string[];
   telefone: string;
   desafio: string;
-  origem: string;
 };
 
-export type LeadSubmissionResult = {
-  ok: boolean;
-  /** `true` enquanto não há endpoint real: o lead só é registrado no console. */
-  demo: boolean;
-};
+/**
+ * Monta a mensagem que o visitante envia para a Netuno pelo WhatsApp.
+ * Campos opcionais vazios ficam de fora; `*texto*` sai em negrito no WhatsApp.
+ */
+export function formatLeadMessage(lead: LeadPayload): string {
+  const fields: [label: string, value: string][] = [
+    ["Nome", lead.nome],
+    ["E-mail", lead.email],
+    ["Telefone", lead.telefone],
+    ["Empresa", lead.empresa],
+    ["Cargo", lead.cargo],
+    ["Setor", lead.setor],
+    ["Tamanho da empresa", lead.tamanho],
+    ["O que procuro", lead.interesses.join(", ")],
+  ];
+  const lines = fields.filter(([, value]) => value).map(([label, value]) => `*${label}:* ${value}`);
+  if (lead.desafio) lines.push("", "*Desafio:*", lead.desafio);
+  return ["Olá! Vim pelo site da Netuno e quero falar com um especialista.", "", ...lines].join("\n");
+}
 
-/** Envia um lead. Por enquanto roda em modo demonstração (só registra no console). */
-export async function submitLead(lead: LeadPayload): Promise<LeadSubmissionResult> {
-  console.info("[Netuno] Lead (modo demonstração):", lead);
-  await new Promise((resolve) => setTimeout(resolve, 900));
-  return {
-    ok: true,
-    demo: true,
-  };
+/** Link que abre a conversa com a Netuno no WhatsApp, com a mensagem do lead já escrita. */
+export function getLeadWhatsAppUrl(lead: LeadPayload): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formatLeadMessage(lead))}`;
 }
